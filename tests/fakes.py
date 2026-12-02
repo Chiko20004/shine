@@ -1,0 +1,30 @@
+from types import SimpleNamespace
+
+
+def make_chat_response(answer, prompt_tokens=10, completion_tokens=20):
+    usage = SimpleNamespace(
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        total_tokens=prompt_tokens + completion_tokens,
+    )
+    message = SimpleNamespace(content=answer)
+    return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
+
+
+class FakeChatCompletions:
+    def __init__(self, answer):
+        self.answer = answer
+        self.calls = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        return make_chat_response(self.answer)
+
+
+class FakeGroqClient:
+    def __init__(self, answer="Hello, I am Shine."):
+        self.chat = SimpleNamespace(completions=FakeChatCompletions(answer))
+
+    @property
+    def calls(self):
+        return self.chat.completions.calls
