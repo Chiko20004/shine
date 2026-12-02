@@ -32,3 +32,25 @@ def test_temperature_is_sent_to_the_model():
 
     assert fake_client.calls[0]["temperature"] == 0
     assert fake_client.calls[1]["temperature"] == 1
+
+
+def test_three_messages_stay_in_the_history():
+    conversation_agent = ConversationAgent(client=FakeGroqClient(answer="OK"))
+
+    conversation_agent.ask_llm(text_interaction="Message 1")
+    conversation_agent.ask_llm(text_interaction="Message 2")
+    conversation_agent.ask_llm(text_interaction="Message 3")
+
+    history = conversation_agent.get_conversation_history()
+    user_texts = [message["text"] for message in history if message["role"] == "user"]
+    assert user_texts == ["Message 1", "Message 2", "Message 3"]
+    assert len(history) == 6
+
+
+def test_new_conversation_empties_the_history():
+    conversation_agent = ConversationAgent(client=FakeGroqClient())
+    conversation_agent.ask_llm(text_interaction="Salut")
+
+    conversation_agent.reset()
+
+    assert conversation_agent.get_conversation_history() == []
