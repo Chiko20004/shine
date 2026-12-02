@@ -32,6 +32,15 @@ Create your `.env` file from the example and add your keys:
 cp .env.example .env
 ```
 
+## First call (without Streamlit)
+
+```bash
+python first_call.py
+```
+
+It asks the same question at temperature 0 and at temperature 1, and prints each answer
+with the number of tokens used. At 0 the answer is stable and plain; at 1 it is more varied.
+
 ## Run the app
 
 ```bash
@@ -52,6 +61,7 @@ The tests never call the real APIs (the API clients are replaced by fakes), so t
 shine/
 ├── app.py              # Streamlit interface only
 ├── config.py           # keys, model names and settings
+├── first_call.py       # step 1: one call from the terminal
 ├── services/           # calls to the providers
 ├── prompts/            # system prompt
 └── tests/              # all the tests (pytest)
