@@ -4,7 +4,7 @@ import config
 
 
 class ConversationAgent:
-    def init(self, client=None):
+    def __init__(self, client=None):
         if client is None:
             client = Groq(api_key=config.GROQ_API_KEY)
         self.client = client

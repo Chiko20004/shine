@@ -4,7 +4,7 @@ from services.llm import ConversationAgent
 
 
 class UserInterface:
-    def init(self):
+    def __init__(self):
         st.set_page_config(page_title="Shine", page_icon="✨")
         st.title("✨ Shine")
         st.caption("Shine light on the truth")
@@ -39,6 +39,6 @@ class UserInterface:
                 st.markdown(answer)
 
 
-if __name__ == "main":
+if __name__ == "__main__":
     user_interface = UserInterface()
     user_interface.run()
