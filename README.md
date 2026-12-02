@@ -2,14 +2,14 @@
 
 > Shine light on the truth
 
-Shine is a multimodal conversational assistant built with Streamlit, Groq and Together AI
+Shine is a multimodal conversational assistant built with Streamlit, Groq and ElevenLabs
 (HETIC DIA3 project). You can talk to it by text or by voice, send it images, and hear its answers.
 
 ## Requirements
 
 - Python 3.11 or newer
 - A Groq API key: https://console.groq.com/keys
-- A Together AI API key: https://api.together.ai/settings/api-keys
+- An ElevenLabs API key: https://elevenlabs.io/app/settings/api-keys
 
 ## Installation
 
