@@ -62,3 +62,85 @@ DEFAULT_LANGUAGE = "Français"
 # Robustness: how long we wait for a provider, and how many times we retry
 REQUEST_TIMEOUT = 30
 MAX_RETRIES = 1
+
+# ---------------------------------------------------------------------------
+# Part 2: country news dashboard
+# ---------------------------------------------------------------------------
+
+# Outlets native to each country, read with RSS. Shine only shows the name of the source:
+# it never labels an outlet (left, right...) and gives no opinion.
+# A "news.google.com/rss/search?q=site:..." URL is used for outlets without a working RSS feed:
+# it lists the latest articles of that website only.
+# Run `python check_feeds.py` to check that every feed works from your network.
+
+
+def google_news(site, language="en", region="US"):
+    return f"https://news.google.com/rss/search?q=site:{site}&hl={language}&gl={region}&ceid={region}:{language}"
+
+
+COUNTRIES = {
+    "USA": {
+        "name": "United States",
+        "flag": "🇺🇸",
+        "outlets": [
+            {"name": "The New York Times", "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"},
+            {"name": "The Washington Post", "url": "https://feeds.washingtonpost.com/rss/national"},
+            {"name": "CNN", "url": google_news("cnn.com")},
+            {"name": "NPR", "url": "https://feeds.npr.org/1001/rss.xml"},
+            {"name": "Associated Press", "url": google_news("apnews.com")},
+            {"name": "The Wall Street Journal", "url": google_news("wsj.com")},
+            {"name": "Fox News", "url": "https://moxie.foxnews.com/google-publisher/latest.xml"},
+            {"name": "New York Post", "url": "https://nypost.com/feed/"},
+            {"name": "Breitbart", "url": google_news("breitbart.com")},
+        ],
+    },
+    "FRA": {
+        "name": "France",
+        "flag": "🇫🇷",
+        "outlets": [
+            {"name": "Le Monde", "url": "https://www.lemonde.fr/rss/une.xml"},
+            {"name": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_actualites.xml"},
+            {"name": "Libération", "url": "https://www.liberation.fr/arc/outboundfeeds/rss/?outputType=xml"},
+            {"name": "Les Échos", "url": google_news("lesechos.fr", "fr", "FR")},
+            {"name": "Le Parisien", "url": google_news("leparisien.fr", "fr", "FR")},
+            {"name": "franceinfo", "url": "https://www.francetvinfo.fr/titres.rss"},
+            {"name": "BFMTV", "url": google_news("bfmtv.com", "fr", "FR")},
+            {"name": "CNews", "url": google_news("cnews.fr", "fr", "FR")},
+            {"name": "L'Humanité", "url": "https://www.humanite.fr/feed"},
+            {"name": "Mediapart", "url": "https://www.mediapart.fr/articles/feed"},
+        ],
+    },
+    "CHN": {
+        "name": "China",
+        "flag": "🇨🇳",
+        "outlets": [
+            {"name": "Xinhua", "url": google_news("news.cn")},
+            {"name": "People's Daily", "url": google_news("en.people.cn")},
+            {"name": "China Daily", "url": google_news("chinadaily.com.cn")},
+            {"name": "Global Times", "url": "https://www.globaltimes.cn/rss/outbrain.xml"},
+            {"name": "CGTN", "url": google_news("cgtn.com")},
+            {"name": "Sixth Tone", "url": google_news("sixthtone.com")},
+            {"name": "Caixin", "url": google_news("caixinglobal.com")},
+            {"name": "South China Morning Post", "url": "https://www.scmp.com/rss/4/feed"},
+        ],
+    },
+    "RUS": {
+        "name": "Russia",
+        "flag": "🇷🇺",
+        "outlets": [
+            {"name": "TASS", "url": "https://tass.com/rss/v2.xml"},
+            {"name": "RIA Novosti", "url": "https://ria.ru/export/rss2/archive/index.xml"},
+            {"name": "RT", "url": "https://www.rt.com/rss/news/"},
+            {"name": "Interfax", "url": "https://www.interfax.ru/rss.asp"},
+            {"name": "Kommersant", "url": "https://www.kommersant.ru/RSS/news.xml"},
+            {"name": "Meduza", "url": "https://meduza.io/rss/en/all"},
+            {"name": "Novaya Gazeta Europe", "url": "https://novayagazeta.eu/feed/rss"},
+            {"name": "The Moscow Times", "url": "https://www.themoscowtimes.com/rss/news"},
+        ],
+    },
+}
+MAX_ARTICLES_PER_OUTLET = 8
+ARTICLE_SUMMARY_CHARS = 150
+# News feeds are downloaded again when they are older than this (in seconds)
+NEWS_REFRESH_SECONDS = 15 * 60
+NEWS_TIMEOUT = 10

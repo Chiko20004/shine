@@ -4,3 +4,4 @@ requests>=2.31
 python-dotenv>=1.0
 pillow>=11.0
 pytest>=8.0
+feedparser>=6.0

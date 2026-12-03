@@ -90,3 +90,51 @@ class FakeElevenLabsSession:
             raise self.error
         audio_bytes = f"<audio {len(self.calls)}>".encode("utf-8")
         return SimpleNamespace(status_code=self.status_code, content=audio_bytes)
+
+
+def make_rss(items):
+    entries = ""
+    for title, summary in items:
+        entries += f"<item><title>{title}</title><description>{summary}</description>"
+        entries += "<link>https://example.com/article</link><pubDate>Wed, 02 Dec 2026 08:00:00 GMT</pubDate></item>"
+    return f"<?xml version='1.0'?><rss version='2.0'><channel><title>Feed</title>{entries}</channel></rss>".encode()
+
+
+FAKE_COUNTRIES = {
+    "FRA": {
+        "name": "France",
+        "flag": "🇫🇷",
+        "outlets": [
+            {"name": "Le Gauche", "url": "https://left.example/rss"},
+            {"name": "Le Droit", "url": "https://right.example/rss"},
+            {"name": "CNews", "url": "https://news.google.com/rss/search?q=site:cnews.fr"},
+        ],
+    },
+    "RUS": {
+        "name": "Russia",
+        "flag": "🇷🇺",
+        "outlets": [
+            {"name": "State Agency", "url": "https://state.example/rss"},
+        ],
+    },
+}
+
+FAKE_RSS = {
+    "https://left.example/rss": make_rss([
+        ("Pension reform: unions call a new strike", "Unions say the reform is unfair to workers."),
+        ("Elections: the left forms an alliance", "Left parties agree on a common list."),
+    ]),
+    "https://right.example/rss": make_rss([
+        ("Pension reform is necessary, says the minister", "The government defends its reform."),
+    ]),
+    "https://news.google.com/rss/search?q=site:cnews.fr": make_rss([
+        ("Strikes: travellers stuck again - CNews", "Another day of chaos in train stations."),
+    ]),
+    "https://state.example/rss": make_rss([
+        ("The Duma votes the budget", "The Russian parliament adopts the 2027 budget."),
+    ]),
+}
+
+
+def fake_downloader(url):
+    return FAKE_RSS[url]
