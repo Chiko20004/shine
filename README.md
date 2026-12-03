@@ -5,6 +5,8 @@
 Shine is a multimodal conversational assistant built with Streamlit, Groq and ElevenLabs
 (HETIC DIA3 project). You can talk to it by text or by voice, send it images, and hear its answers.
 
+Flow: audio → `stt.py` → text added to the history → `llm.py` → answer → `tts.py` (if "Voice answer" is on).
+
 ## Requirements
 
 - Python 3.11 or newer
@@ -120,13 +122,52 @@ The goal is **under 5 seconds** between the end of your speech and the start of 
 - **Not done yet:** synthesising the first sentence while the rest is still being written. With short answers
   we did not need it to stay under 5 s.
 
+### Errors
+
+Shine never shows a Python error trace to the user. Every call to a provider is wrapped, and the error
+becomes a clear message (`services/errors.py`):
+
+| Problem | Message shown |
+|---|---|
+| Missing key in `.env` | "GROQ_API_KEY is missing. Copy .env.example to .env..." |
+| Wrong key (401) | "The API key was refused..." |
+| Quota reached (429) | "Too many requests: the free quota is used up for now..." |
+| Timeout | "The provider took too long to answer..." |
+| Refused image or audio (400) | "The provider refused this request..." |
+| File that is not an image | "Shine cannot read this file as an image..." |
+| No internet | "Cannot reach the provider..." |
+
+### Settings
+
+Every setting is in `config.py`: model names, temperature, answer length, history size, image size,
+voices, languages, timeout. `app.py` never calls a provider: it only uses the classes in `services/`.
+
+| Setting | Value | Why |
+|---|---|---|
+| `TEXT_MODEL` | `openai/gpt-oss-120b` | Good quality for written answers |
+| `VOICE_MODEL` | `openai/gpt-oss-20b` | Very fast, for voice mode |
+| `VISION_MODEL` | `qwen/qwen3.8-27b` | Reads images (only used when there is one) |
+| `STT_MODEL` | `whisper-large-v3-turbo` | Fast and cheap transcription |
+| `TTS_MODEL` | `eleven_flash_v2_5` | Speaks French, low latency for the voice loop, free plan |
+
+Model names change often: check them in the [Groq](https://console.groq.com/docs/models) and
+[ElevenLabs](https://elevenlabs.io/docs/models) catalogues before a demo.
+
+### Privacy
+
+A voice or a face photo is personal data. Shine keeps the conversation only in memory (it disappears when you
+close the tab or click "New conversation"), saves nothing on disk and does not log the content. The sidebar
+reminds the user that their data is sent to Groq and ElevenLabs.
+
 ## Run the tests
 
 ```bash
 pytest
 ```
 
-The tests never call the real APIs (the API clients are replaced by fakes), so they work without keys.
+The tests never call the real APIs: the API clients are replaced by small fake clients (`tests/fakes.py`),
+so the tests work without keys and use no quota. There is one test file per module, plus `test_app.py`,
+which runs the Streamlit page with `AppTest`.
 
 ## Project structure
 
@@ -135,7 +176,13 @@ shine/
 ├── app.py              # Streamlit interface only
 ├── config.py           # keys, model names and settings
 ├── first_call.py       # step 1: one call from the terminal
-├── services/           # calls to the providers
-├── prompts/            # system prompt
-└── tests/              # all the tests (pytest)
+├── services/
+│   ├── llm.py          # ConversationAgent: history, text and image answers, streaming
+│   ├── stt.py          # SpeechToText: audio -> text (Groq Whisper)
+│   ├── tts.py          # TextToSpeech: text -> audio (ElevenLabs)
+│   └── errors.py       # clear error messages
+├── prompts/
+│   ├── system.md       # Shine's personality and rules
+│   └── voice.md        # extra rules when the answer is read aloud
+└── tests/              # all the tests (pytest), APIs replaced by fakes
 ```
