@@ -20,3 +20,13 @@ MAX_HISTORY_MESSAGES = 20
 
 # Prompts
 SYSTEM_PROMPT_PATH = "prompts/system.md"
+
+# Vision model, used only when the conversation contains an image
+VISION_MODEL = "qwen/qwen3.8-27b"
+# Models that "think" before answering: we ask Groq to hide the thinking
+REASONING_MODELS = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+
+# Images: resized so that the longest side is at most IMAGE_MAX_SIZE pixels, then saved as JPEG
+IMAGE_TYPES = ["jpg", "jpeg", "png", "webp"]
+IMAGE_MAX_SIZE = 1600
+IMAGE_JPEG_QUALITY = 85
