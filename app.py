@@ -3,6 +3,7 @@ import time
 import streamlit as st
 
 import config
+from services.errors import ServiceError
 from services.llm import ConversationAgent
 from services.stt import SpeechToText
 from services.tts import TextToSpeech
@@ -40,6 +41,10 @@ class UserInterface:
             if st.button("New conversation"):
                 self.conversation_agent.reset()
                 st.rerun()
+            st.caption(
+                "Your messages, images and voice are sent to Groq and ElevenLabs to be processed. "
+                "Shine does not save them on disk."
+            )
 
     @staticmethod
     def display_message(role, text, image=None):
@@ -110,5 +115,8 @@ class UserInterface:
 
 
 if __name__ == "__main__":
-    user_interface = UserInterface()
-    user_interface.run()
+    try:
+        user_interface = UserInterface()
+        user_interface.run()
+    except ServiceError as error:
+        st.error(str(error))
