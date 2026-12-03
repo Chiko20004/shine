@@ -6,6 +6,11 @@ from services.errors import ServiceError, explain_error
 MAX_TURNS_MESSAGE = "I had to stop before finishing: the maximum number of steps was reached."
 
 
+def load_prompt(agent_name):
+    with open(f"{config.AGENT_PROMPTS_FOLDER}/{agent_name}.md", encoding="utf-8") as prompt_file:
+        return prompt_file.read()
+
+
 class Activity:
     def __init__(self):
         self.tool_calls = []

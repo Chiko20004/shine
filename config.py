@@ -155,3 +155,8 @@ AGENT_TEMPERATURE = 0.3
 AGENT_MAX_TOKENS = 2000
 # The agent loop stops after this many model calls, even if the work is not finished
 MAX_AGENT_TURNS = 6
+AGENT_PROMPTS_FOLDER = "prompts/agents"
+
+# Dashboard: how many main topics the analyst keeps for a country
+DASHBOARD_MAX_TOPICS = 6
+DASHBOARD_PROMPT_PATH = "prompts/dashboard.md"
