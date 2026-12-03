@@ -2,12 +2,14 @@ from streamlit.testing.v1 import AppTest
 
 import services.llm
 import services.stt
-from tests.fakes import FakeGroqClient, FakeWhisperClient
+import services.tts
+from tests.fakes import FakeElevenLabsSession, FakeGroqClient, FakeWhisperClient
 
 
 def start_app(monkeypatch):
     monkeypatch.setattr(services.llm, "Groq", lambda **kwargs: FakeGroqClient(answer="OK"))
     monkeypatch.setattr(services.stt, "Groq", lambda **kwargs: FakeWhisperClient())
+    monkeypatch.setattr(services.tts, "Session", FakeElevenLabsSession)
     app = AppTest.from_file("../app.py")
     app.run(timeout=10)
     return app
@@ -40,3 +42,13 @@ def test_previous_answer_stays_displayed_in_full(monkeypatch):
 
     first_answer = app.chat_message[1].markdown[0].value
     assert first_answer.strip() == "OK"
+
+
+def test_voice_answer_toggle_plays_the_answer(monkeypatch):
+    app = start_app(monkeypatch)
+
+    app.toggle[0].set_value(True).run(timeout=10)
+    app.chat_input[0].set_value("Hello").run(timeout=10)
+
+    assert not app.exception
+    assert len(app.get("audio")) == 1

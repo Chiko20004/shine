@@ -89,6 +89,21 @@ text is saved in the history, so older answers are always shown in full.
 - The language chosen in the sidebar is given to Whisper (`language="fr"` for French), which makes the
   transcription more accurate. Whisper can still misspell names: check the text in your bubble.
 
+### Voice output (text to speech)
+
+- Turn on **Voice answer** in the sidebar: each answer is also read aloud by an ElevenLabs voice
+  (`TTS_MODEL` = `eleven_flash_v2_5`, their low-latency model). Groq's own voices only speak English and Arabic,
+  so we use ElevenLabs for French.
+- ElevenLabs is called through its REST API with `requests` (one POST per piece of text, the key in the
+  `xi-api-key` header). Their Python SDK did not install on our Windows PCs (path too long).
+- Before reading, the text is cleaned: Markdown symbols (`*`, `#`, `` ` ``...), list bullets, links and emojis are
+  removed, so no asterisks are read aloud.
+- The text is split into sentences, and the sentences are grouped into pieces of at most 400 characters
+  (`TTS_MAX_CHARS`). Each piece is synthesised, and the MP3 pieces are joined, so even a long answer is read in full.
+- The **Language** menu in the sidebar only lists languages where Whisper, the LLM and the voice all work
+  (`LANGUAGES` in `config.py`): French and English, both read by the default ElevenLabs voice "Sarah".
+- The free ElevenLabs plan has a monthly character quota: leave **Voice answer** off when you do not need it.
+
 ## Run the tests
 
 ```bash

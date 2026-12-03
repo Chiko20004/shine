@@ -3,6 +3,7 @@ import streamlit as st
 import config
 from services.llm import ConversationAgent
 from services.stt import SpeechToText
+from services.tts import TextToSpeech
 
 DEFAULT_IMAGE_QUESTION = "Describe this image."
 
@@ -14,7 +15,9 @@ class UserInterface:
         st.caption("Shine light on the truth")
         self.conversation_agent = self.get_persistent_object(name="conversation_agent", create=ConversationAgent)
         self.speech_to_text = self.get_persistent_object(name="speech_to_text", create=SpeechToText)
+        self.text_to_speech = self.get_persistent_object(name="text_to_speech", create=TextToSpeech)
         self.language = config.LANGUAGES[config.DEFAULT_LANGUAGE]
+        self.voice_answer = False
 
     @staticmethod
     def get_persistent_object(name, create):
@@ -31,6 +34,7 @@ class UserInterface:
                 index=language_names.index(config.DEFAULT_LANGUAGE),
             )
             self.language = config.LANGUAGES[language_name]
+            self.voice_answer = st.toggle("Voice answer")
             if st.button("New conversation"):
                 self.conversation_agent.reset()
                 st.rerun()
@@ -62,9 +66,12 @@ class UserInterface:
             return
         self.display_message(role="user", text=text_interaction, image=image)
         with st.chat_message("assistant"):
-            st.write_stream(
+            answer = st.write_stream(
                 self.conversation_agent.ask_llm_stream(text_interaction=text_interaction, image=image)
             )
+            if self.voice_answer:
+                audio_bytes = self.text_to_speech.synthesize(text=answer, language=self.language)
+                st.audio(audio_bytes, format="audio/mpeg", autoplay=True)
 
     def run(self):
         self.show_sidebar()
