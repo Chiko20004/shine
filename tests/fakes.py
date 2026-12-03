@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 
@@ -153,3 +154,42 @@ class FakeDiscordSender:
     def __call__(self, url, json, timeout):
         self.calls.append({"url": url, "json": json})
         return FakeHttpResponse(self.status_code)
+
+
+def text_reply(text):
+    return SimpleNamespace(content=text, tool_calls=None)
+
+
+def tool_reply(tool_name, **arguments):
+    tool_call = SimpleNamespace(
+        id=f"call_{tool_name}",
+        function=SimpleNamespace(name=tool_name, arguments=json.dumps(arguments)),
+    )
+    return SimpleNamespace(content=None, tool_calls=[tool_call])
+
+
+class ScriptedCompletions:
+    def __init__(self, replies, repeat_last):
+        self.replies = list(replies)
+        self.repeat_last = repeat_last
+        self.calls = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        if len(self.replies) > 1 or not self.repeat_last:
+            reply = self.replies.pop(0)
+        else:
+            reply = self.replies[0]
+        usage = SimpleNamespace(total_tokens=100)
+        return SimpleNamespace(choices=[SimpleNamespace(message=reply)], usage=usage)
+
+
+class ScriptedGroqClient:
+    """Answers with the given replies, one per call, in order (for agent tests)."""
+
+    def __init__(self, replies, repeat_last=False):
+        self.chat = SimpleNamespace(completions=ScriptedCompletions(replies, repeat_last))
+
+    @property
+    def calls(self):
+        return self.chat.completions.calls

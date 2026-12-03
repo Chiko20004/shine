@@ -148,3 +148,10 @@ NEWS_TIMEOUT = 10
 
 # Discord (the only action that needs the user's confirmation)
 DISCORD_MAX_CHARS = 1900
+
+# Agents (the model must support tool calling)
+AGENT_MODEL = "openai/gpt-oss-120b"
+AGENT_TEMPERATURE = 0.3
+AGENT_MAX_TOKENS = 2000
+# The agent loop stops after this many model calls, even if the work is not finished
+MAX_AGENT_TURNS = 6
