@@ -14,3 +14,6 @@ TEXT_MODEL = "openai/gpt-oss-120b"
 # Generation settings
 TEMPERATURE = 0.7
 MAX_TOKENS = 1024
+
+# Prompts
+SYSTEM_PROMPT_PATH = "prompts/system.md"

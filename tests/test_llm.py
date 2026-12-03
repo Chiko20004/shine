@@ -54,3 +54,24 @@ def test_new_conversation_empties_the_history():
     conversation_agent.reset()
 
     assert conversation_agent.get_conversation_history() == []
+
+
+def test_system_prompt_is_loaded_from_the_file():
+    fake_client = FakeGroqClient()
+    conversation_agent = ConversationAgent(client=fake_client)
+
+    conversation_agent.ask_llm(text_interaction="Salut")
+
+    with open(config.SYSTEM_PROMPT_PATH, encoding="utf-8") as prompt_file:
+        expected_prompt = prompt_file.read()
+    first_message = fake_client.calls[0]["messages"][0]
+    assert first_message == {"role": "system", "content": expected_prompt}
+
+
+def test_the_system_prompt_is_not_shown_in_the_history():
+    conversation_agent = ConversationAgent(client=FakeGroqClient())
+    conversation_agent.ask_llm(text_interaction="Salut")
+
+    roles = [message["role"] for message in conversation_agent.get_conversation_history()]
+    assert "system" not in roles
+
