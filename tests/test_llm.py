@@ -122,3 +122,35 @@ def test_the_full_streamed_answer_is_stored_in_the_history():
     last_message = conversation_agent.get_conversation_history()[-1]
     assert last_message["role"] == "assistant"
     assert last_message["text"].strip() == "Bonjour je suis Shine"
+
+
+def test_voice_mode_uses_the_small_model_short_answers_and_the_voice_prompt():
+    fake_client = FakeGroqClient()
+    conversation_agent = ConversationAgent(client=fake_client)
+
+    list(conversation_agent.ask_llm_stream(text_interaction="Salut", voice_mode=True))
+
+    call = fake_client.calls[0]
+    assert call["model"] == config.VOICE_MODEL
+    assert call["max_tokens"] == config.VOICE_MAX_TOKENS
+    assert call["reasoning_effort"] == config.VOICE_REASONING_EFFORT
+    assert call["messages"][1] == {"role": "system", "content": conversation_agent.voice_prompt}
+
+
+def test_text_mode_does_not_use_the_voice_prompt():
+    fake_client = FakeGroqClient()
+    conversation_agent = ConversationAgent(client=fake_client)
+
+    list(conversation_agent.ask_llm_stream(text_interaction="Salut"))
+
+    system_messages = [m for m in fake_client.calls[0]["messages"] if m["role"] == "system"]
+    assert len(system_messages) == 1
+    assert "reasoning_effort" not in fake_client.calls[0]
+
+
+def test_streaming_keeps_the_number_of_tokens_used():
+    conversation_agent = ConversationAgent(client=FakeGroqClient(answer="Bonjour"))
+
+    list(conversation_agent.ask_llm_stream(text_interaction="Salut"))
+
+    assert conversation_agent.last_total_tokens == 30

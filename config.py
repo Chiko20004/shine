@@ -11,15 +11,23 @@ ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
 # Text model (check the names in https://console.groq.com/docs/models)
 TEXT_MODEL = "openai/gpt-oss-120b"
 
+# Smaller and faster model, used when the voice answer is on (to answer quickly)
+VOICE_MODEL = "openai/gpt-oss-20b"
+
 # Generation settings
 TEMPERATURE = 0.7
 MAX_TOKENS = 1024
+VOICE_MAX_TOKENS = 200
+# The voice model thinks before answering, and the thinking counts in VOICE_MAX_TOKENS:
+# with less thinking, the short answer always fits
+VOICE_REASONING_EFFORT = "low"
 
 # Memory: only the last messages are sent to the model (10 exchanges = 20 messages)
 MAX_HISTORY_MESSAGES = 20
 
 # Prompts
 SYSTEM_PROMPT_PATH = "prompts/system.md"
+VOICE_PROMPT_PATH = "prompts/voice.md"
 
 # Vision model, used only when the conversation contains an image
 VISION_MODEL = "qwen/qwen3.8-27b"

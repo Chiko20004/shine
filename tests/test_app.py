@@ -52,3 +52,25 @@ def test_voice_answer_toggle_plays_the_answer(monkeypatch):
 
     assert not app.exception
     assert len(app.get("audio")) == 1
+
+
+def test_the_durations_are_shown_after_each_exchange(monkeypatch):
+    app = start_app(monkeypatch)
+
+    app.toggle[0].set_value(True).run(timeout=10)
+    app.chat_input[0].set_value("Hello").run(timeout=10)
+
+    timings_text = app.caption[-1].value
+    assert "LLM" in timings_text
+    assert "TTS" in timings_text
+    assert "total" in timings_text
+
+
+def test_the_tokens_used_are_shown_after_each_answer(monkeypatch):
+    app = start_app(monkeypatch)
+
+    app.chat_input[0].set_value("Hello").run(timeout=10)
+
+    stats = [caption.value for caption in app.caption if "tokens" in caption.value]
+    assert stats == [stats[0]]
+    assert "30 tokens" in stats[0]

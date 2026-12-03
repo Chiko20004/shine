@@ -1,3 +1,5 @@
+import time
+
 import streamlit as st
 
 import config
@@ -50,13 +52,25 @@ class UserInterface:
         for message in self.conversation_agent.get_conversation_history():
             self.display_message(role=message["role"], text=message["text"], image=message["image"])
 
+    @staticmethod
+    def show_stats(timings, total_tokens):
+        parts = [f"{name} {seconds:.1f} s" for name, seconds in timings.items()]
+        total = sum(timings.values())
+        stats = " · ".join(parts) + f" · total {total:.1f} s"
+        if total_tokens is not None:
+            stats += f" · {total_tokens} tokens"
+        st.caption(stats)
+
     def handle_user_input(self, user_input):
+        timings = {}
         text_interaction = user_input.text
         if user_input.audio is not None:
+            start_time = time.perf_counter()
             text_interaction = self.speech_to_text.transcribe(
                 audio_bytes=user_input.audio.getvalue(),
                 language_code=self.language["code"],
             )
+            timings["STT"] = time.perf_counter() - start_time
         image = None
         if user_input.files:
             image = ConversationAgent.prepare_image(image_bytes=user_input.files[0].getvalue())
@@ -66,12 +80,21 @@ class UserInterface:
             return
         self.display_message(role="user", text=text_interaction, image=image)
         with st.chat_message("assistant"):
+            start_time = time.perf_counter()
             answer = st.write_stream(
-                self.conversation_agent.ask_llm_stream(text_interaction=text_interaction, image=image)
+                self.conversation_agent.ask_llm_stream(
+                    text_interaction=text_interaction,
+                    image=image,
+                    voice_mode=self.voice_answer,
+                )
             )
+            timings["LLM"] = time.perf_counter() - start_time
             if self.voice_answer:
+                start_time = time.perf_counter()
                 audio_bytes = self.text_to_speech.synthesize(text=answer, language=self.language)
+                timings["TTS"] = time.perf_counter() - start_time
                 st.audio(audio_bytes, format="audio/mpeg", autoplay=True)
+            self.show_stats(timings=timings, total_tokens=self.conversation_agent.last_total_tokens)
 
     def run(self):
         self.show_sidebar()

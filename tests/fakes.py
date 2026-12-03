@@ -15,8 +15,9 @@ def make_stream_chunks(answer):
     chunks = []
     for word in answer.split(" "):
         delta = SimpleNamespace(content=word + " ")
-        chunks.append(SimpleNamespace(choices=[SimpleNamespace(delta=delta)]))
-    chunks.append(SimpleNamespace(choices=[]))
+        chunks.append(SimpleNamespace(choices=[SimpleNamespace(delta=delta)], x_groq=None))
+    usage = SimpleNamespace(prompt_tokens=10, completion_tokens=20, total_tokens=30)
+    chunks.append(SimpleNamespace(choices=[], x_groq=SimpleNamespace(usage=usage)))
     return chunks
 
 

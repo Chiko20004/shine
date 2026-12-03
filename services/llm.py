@@ -20,8 +20,10 @@ class ConversationAgent:
             client = Groq(api_key=config.GROQ_API_KEY)
         self.client = client
         self.system_prompt = read_file(file_path=config.SYSTEM_PROMPT_PATH)
+        self.voice_prompt = read_file(file_path=config.VOICE_PROMPT_PATH)
         self.conversation_history = []
         self.last_usage = None
+        self.last_total_tokens = None
 
     @staticmethod
     def prepare_image(image_bytes):
@@ -57,10 +59,12 @@ class ConversationAgent:
                 last_image_index = index
         return last_image_index
 
-    def build_messages(self):
+    def build_messages(self, voice_mode=False):
         recent_history = self.get_recent_history()
         last_image_index = self.find_last_image_index(recent_history)
         messages = [{"role": "system", "content": self.system_prompt}]
+        if voice_mode:
+            messages.append({"role": "system", "content": self.voice_prompt})
         for index, message in enumerate(recent_history):
             if index == last_image_index:
                 content = [
@@ -74,39 +78,50 @@ class ConversationAgent:
             messages.append({"role": message["role"], "content": content})
         return messages
 
-    def choose_model(self):
+    def choose_model(self, voice_mode=False):
         if self.find_last_image_index(self.get_recent_history()) is not None:
             return config.VISION_MODEL
+        if voice_mode:
+            return config.VOICE_MODEL
         return config.TEXT_MODEL
 
-    def build_request(self, temperature):
-        model = self.choose_model()
+    def build_request(self, temperature, voice_mode=False):
+        model = self.choose_model(voice_mode=voice_mode)
+        max_tokens = config.MAX_TOKENS
+        if voice_mode:
+            max_tokens = config.VOICE_MAX_TOKENS
         request = {
             "model": model,
-            "messages": self.build_messages(),
+            "messages": self.build_messages(voice_mode=voice_mode),
             "temperature": temperature,
-            "max_tokens": config.MAX_TOKENS,
+            "max_tokens": max_tokens,
         }
         if model in config.REASONING_MODELS:
             request["include_reasoning"] = False
+        if model == config.VOICE_MODEL:
+            request["reasoning_effort"] = config.VOICE_REASONING_EFFORT
         return request
 
     def ask_llm(self, text_interaction, image=None, temperature=config.TEMPERATURE):
         self.update_conversation_history(role="user", text=text_interaction, image=image)
         response = self.client.chat.completions.create(**self.build_request(temperature=temperature))
         self.last_usage = response.usage
+        self.last_total_tokens = response.usage.total_tokens
         answer = response.choices[0].message.content
         self.update_conversation_history(role="assistant", text=answer)
         return answer
 
-    def ask_llm_stream(self, text_interaction, image=None):
+    def ask_llm_stream(self, text_interaction, image=None, voice_mode=False):
         self.update_conversation_history(role="user", text=text_interaction, image=image)
         stream = self.client.chat.completions.create(
-            **self.build_request(temperature=config.TEMPERATURE),
+            **self.build_request(temperature=config.TEMPERATURE, voice_mode=voice_mode),
             stream=True,
         )
+        self.last_total_tokens = None
         answer = ""
         for chunk in stream:
+            if chunk.x_groq is not None and chunk.x_groq.usage is not None:
+                self.last_total_tokens = chunk.x_groq.usage.total_tokens
             if not chunk.choices:
                 continue
             text_piece = chunk.choices[0].delta.content or ""
