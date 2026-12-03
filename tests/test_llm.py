@@ -54,3 +54,51 @@ def test_new_conversation_empties_the_history():
     conversation_agent.reset()
 
     assert conversation_agent.get_conversation_history() == []
+
+
+def test_system_prompt_is_loaded_from_the_file():
+    fake_client = FakeGroqClient()
+    conversation_agent = ConversationAgent(client=fake_client)
+
+    conversation_agent.ask_llm(text_interaction="Salut")
+
+    with open(config.SYSTEM_PROMPT_PATH, encoding="utf-8") as prompt_file:
+        expected_prompt = prompt_file.read()
+    first_message = fake_client.calls[0]["messages"][0]
+    assert first_message == {"role": "system", "content": expected_prompt}
+
+
+def test_the_system_prompt_is_not_shown_in_the_history():
+    conversation_agent = ConversationAgent(client=FakeGroqClient())
+    conversation_agent.ask_llm(text_interaction="Salut")
+
+    roles = [message["role"] for message in conversation_agent.get_conversation_history()]
+    assert "system" not in roles
+
+
+def test_the_name_is_still_sent_three_messages_later():
+    fake_client = FakeGroqClient(answer="OK")
+    conversation_agent = ConversationAgent(client=fake_client)
+
+    conversation_agent.ask_llm(text_interaction="Je m'appelle Léa")
+    conversation_agent.ask_llm(text_interaction="Il fait beau")
+    conversation_agent.ask_llm(text_interaction="J'aime le sport")
+    conversation_agent.ask_llm(text_interaction="Comment je m'appelle ?")
+
+    last_messages = fake_client.calls[-1]["messages"]
+    sent_texts = [message["content"] for message in last_messages]
+    assert "Je m'appelle Léa" in sent_texts
+
+
+def test_only_the_last_messages_are_sent_in_long_conversations():
+    fake_client = FakeGroqClient(answer="OK")
+    conversation_agent = ConversationAgent(client=fake_client)
+
+    for number in range(30):
+        conversation_agent.ask_llm(text_interaction=f"Message {number}")
+
+    last_messages = fake_client.calls[-1]["messages"]
+    assert len(last_messages) == config.MAX_HISTORY_MESSAGES + 1
+    assert last_messages[0]["role"] == "system"
+    assert last_messages[-1]["content"] == "Message 29"
+    assert len(conversation_agent.get_conversation_history()) == 60

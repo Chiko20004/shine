@@ -3,11 +3,17 @@ from groq import Groq
 import config
 
 
+def read_file(file_path):
+    with open(file_path, encoding="utf-8") as file:
+        return file.read()
+
+
 class ConversationAgent:
     def __init__(self, client=None):
         if client is None:
             client = Groq(api_key=config.GROQ_API_KEY)
         self.client = client
+        self.system_prompt = read_file(file_path=config.SYSTEM_PROMPT_PATH)
         self.conversation_history = []
         self.last_usage = None
 
@@ -20,9 +26,12 @@ class ConversationAgent:
     def reset(self):
         self.conversation_history = []
 
+    def get_recent_history(self):
+        return self.conversation_history[-config.MAX_HISTORY_MESSAGES:]
+
     def build_messages(self):
-        messages = []
-        for message in self.conversation_history:
+        messages = [{"role": "system", "content": self.system_prompt}]
+        for message in self.get_recent_history():
             messages.append({"role": message["role"], "content": message["text"]})
         return messages
 

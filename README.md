@@ -47,6 +47,19 @@ with the number of tokens used. At 0 the answer is stable and plain; at 1 it is 
 streamlit run app.py
 ```
 
+## How Shine works
+
+### Memory and system prompt
+
+- The system prompt (Shine's personality and rules) is in `prompts/system.md`. It is never written in the code.
+- The whole conversation is kept in a `ConversationAgent` object, stored in `st.session_state` so it survives Streamlit reruns.
+- **Long conversations:** at each call we send the system prompt plus only the **last 20 messages**
+  (10 exchanges, `MAX_HISTORY_MESSAGES` in `config.py`). The full history stays on screen.
+- **Beyond this window**, the model has simply never seen the older messages: if the user said their name
+  15 exchanges ago, Shine forgets it. We chose this "last N messages" strategy because it is simple, fast and
+  keeps the cost of each call under control. A better (but more expensive) option would be to summarise
+  the old messages and send the summary instead.
+
 ## Run the tests
 
 ```bash
