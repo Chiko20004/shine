@@ -63,7 +63,7 @@ def test_the_selected_country_and_language_are_given_to_the_orchestrator(fake_co
     newsroom.ask(request="Hello", history=[], country_code="RUS", language_name="French")
 
     task = client.calls[0]["messages"][-1]["content"]
-    assert task.startswith("[Country selected on the globe: Russia. Language: French.]")
+    assert task.startswith("[Country selected on the globe: Russia. Language: French. Today is ")
 
 
 def test_the_dashboard_is_kept_until_refresh(fake_countries):

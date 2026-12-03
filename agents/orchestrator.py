@@ -91,5 +91,8 @@ class Newsroom:
         self.activity.clear()
         self.language_name = language_name
         country_name = config.COUNTRIES[country_code]["name"]
-        task = f"[Country selected on the globe: {country_name}. Language: {language_name}.]\n{request}"
+        task = (
+            f"[Country selected on the globe: {country_name}. Language: {language_name}. "
+            f"Today is {date.today():%d %B %Y}.]\n{request}"
+        )
         return self.orchestrator.run(task=task, history=history)
