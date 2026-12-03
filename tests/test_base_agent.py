@@ -60,6 +60,15 @@ def test_our_code_runs_the_tool_and_sends_back_the_result():
     assert tool_message == {"role": "tool", "tool_call_id": "call_get_weather", "content": "Sunny in Paris"}
 
 
+def test_the_agent_asks_for_short_thinking_and_a_capped_answer():
+    agent, client, activity = make_agent(replies=[text_reply("Hello!")], tool_calls=[])
+
+    agent.run(task="Say hello")
+
+    assert client.calls[0]["reasoning_effort"] == config.AGENT_REASONING_EFFORT
+    assert client.calls[0]["max_tokens"] == config.AGENT_MAX_TOKENS
+
+
 def test_the_loop_stops_at_the_maximum_number_of_turns():
     tool_calls = []
     agent, client, activity = make_agent(

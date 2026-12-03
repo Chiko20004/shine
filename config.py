@@ -140,7 +140,8 @@ COUNTRIES = {
         ],
     },
 }
-MAX_ARTICLES_PER_OUTLET = 8
+# 5 articles per outlet keeps one dashboard under Groq's free limit of 8,000 tokens per minute
+MAX_ARTICLES_PER_OUTLET = 5
 ARTICLE_SUMMARY_CHARS = 150
 # News feeds are downloaded again when they are older than this (in seconds)
 NEWS_REFRESH_SECONDS = 15 * 60
@@ -152,6 +153,14 @@ DISCORD_MAX_CHARS = 1900
 # Agents (the model must support tool calling)
 AGENT_MODEL = "openai/gpt-oss-120b"
 AGENT_TEMPERATURE = 0.3
-AGENT_MAX_TOKENS = 2000
+AGENT_MAX_TOKENS = 3000
+# gpt-oss thinks before answering and the thinking counts in AGENT_MAX_TOKENS:
+# "low" keeps it short so the dashboard JSON (about 1,500 tokens) always fits
+AGENT_REASONING_EFFORT = "low"
 # The agent loop stops after this many model calls, even if the work is not finished
 MAX_AGENT_TURNS = 6
+AGENT_PROMPTS_FOLDER = "prompts/agents"
+
+# Dashboard: how many main topics the analyst keeps for a country
+DASHBOARD_MAX_TOPICS = 6
+DASHBOARD_PROMPT_PATH = "prompts/dashboard.md"
