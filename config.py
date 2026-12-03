@@ -30,3 +30,13 @@ REASONING_MODELS = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-2
 IMAGE_TYPES = ["jpg", "jpeg", "png", "webp"]
 IMAGE_MAX_SIZE = 1600
 IMAGE_JPEG_QUALITY = 85
+
+# Speech to text (Groq Whisper)
+STT_MODEL = "whisper-large-v3-turbo"
+
+# Languages offered in the app (code = language given to Whisper)
+LANGUAGES = {
+    "Français": {"code": "fr"},
+    "English": {"code": "en"},
+}
+DEFAULT_LANGUAGE = "Français"
