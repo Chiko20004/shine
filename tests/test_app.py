@@ -1,11 +1,13 @@
 from streamlit.testing.v1 import AppTest
 
 import services.llm
-from tests.fakes import FakeGroqClient
+import services.stt
+from tests.fakes import FakeGroqClient, FakeWhisperClient
 
 
 def start_app(monkeypatch):
     monkeypatch.setattr(services.llm, "Groq", lambda **kwargs: FakeGroqClient(answer="OK"))
+    monkeypatch.setattr(services.stt, "Groq", lambda **kwargs: FakeWhisperClient())
     app = AppTest.from_file("../app.py")
     app.run(timeout=10)
     return app

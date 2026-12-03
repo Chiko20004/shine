@@ -82,6 +82,13 @@ text is saved in the history, so older answers are always shown in full.
   personal photos more often than needed.
 - A vision model can misread a number: double check important values (a total, a date) yourself.
 
+### Voice input (speech to text)
+
+- Click the microphone in the chat bar, speak, then send. The audio is transcribed by Groq Whisper
+  (`STT_MODEL`), shown in your message bubble, and answered like a typed message.
+- The language chosen in the sidebar is given to Whisper (`language="fr"` for French), which makes the
+  transcription more accurate. Whisper can still misspell names: check the text in your bubble.
+
 ## Run the tests
 
 ```bash
