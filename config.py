@@ -15,5 +15,8 @@ TEXT_MODEL = "openai/gpt-oss-120b"
 TEMPERATURE = 0.7
 MAX_TOKENS = 1024
 
+# Memory: only the last messages are sent to the model (10 exchanges = 20 messages)
+MAX_HISTORY_MESSAGES = 20
+
 # Prompts
 SYSTEM_PROMPT_PATH = "prompts/system.md"

@@ -26,9 +26,12 @@ class ConversationAgent:
     def reset(self):
         self.conversation_history = []
 
+    def get_recent_history(self):
+        return self.conversation_history[-config.MAX_HISTORY_MESSAGES:]
+
     def build_messages(self):
         messages = [{"role": "system", "content": self.system_prompt}]
-        for message in self.conversation_history:
+        for message in self.get_recent_history():
             messages.append({"role": message["role"], "content": message["text"]})
         return messages
 
