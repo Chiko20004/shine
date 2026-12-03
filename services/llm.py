@@ -5,6 +5,7 @@ from groq import Groq
 from PIL import Image
 
 import config
+from services.errors import ServiceError, explain_error
 
 OLD_IMAGE_NOTE = "[The user sent an image here earlier. It is no longer available.]"
 
@@ -17,7 +18,13 @@ def read_file(file_path):
 class ConversationAgent:
     def __init__(self, client=None):
         if client is None:
-            client = Groq(api_key=config.GROQ_API_KEY)
+            if not config.GROQ_API_KEY:
+                raise ServiceError("GROQ_API_KEY is missing. Copy .env.example to .env and add your Groq key.")
+            client = Groq(
+                api_key=config.GROQ_API_KEY,
+                timeout=config.REQUEST_TIMEOUT,
+                max_retries=config.MAX_RETRIES,
+            )
         self.client = client
         self.system_prompt = read_file(file_path=config.SYSTEM_PROMPT_PATH)
         self.voice_prompt = read_file(file_path=config.VOICE_PROMPT_PATH)
@@ -27,8 +34,11 @@ class ConversationAgent:
 
     @staticmethod
     def prepare_image(image_bytes):
-        image = Image.open(io.BytesIO(image_bytes))
-        image = image.convert("RGB")
+        try:
+            image = Image.open(io.BytesIO(image_bytes))
+            image = image.convert("RGB")
+        except (OSError, ValueError):
+            raise ServiceError("Shine cannot read this file as an image. Try a JPG or PNG photo.")
         image.thumbnail((config.IMAGE_MAX_SIZE, config.IMAGE_MAX_SIZE))
         output = io.BytesIO()
         image.save(output, format="JPEG", quality=config.IMAGE_JPEG_QUALITY)
@@ -104,7 +114,11 @@ class ConversationAgent:
 
     def ask_llm(self, text_interaction, image=None, temperature=config.TEMPERATURE):
         self.update_conversation_history(role="user", text=text_interaction, image=image)
-        response = self.client.chat.completions.create(**self.build_request(temperature=temperature))
+        try:
+            response = self.client.chat.completions.create(**self.build_request(temperature=temperature))
+        except Exception as error:
+            self.conversation_history.pop()
+            raise ServiceError(explain_error(error))
         self.last_usage = response.usage
         self.last_total_tokens = response.usage.total_tokens
         answer = response.choices[0].message.content
@@ -113,18 +127,22 @@ class ConversationAgent:
 
     def ask_llm_stream(self, text_interaction, image=None, voice_mode=False):
         self.update_conversation_history(role="user", text=text_interaction, image=image)
-        stream = self.client.chat.completions.create(
-            **self.build_request(temperature=config.TEMPERATURE, voice_mode=voice_mode),
-            stream=True,
-        )
         self.last_total_tokens = None
         answer = ""
-        for chunk in stream:
-            if chunk.x_groq is not None and chunk.x_groq.usage is not None:
-                self.last_total_tokens = chunk.x_groq.usage.total_tokens
-            if not chunk.choices:
-                continue
-            text_piece = chunk.choices[0].delta.content or ""
-            answer += text_piece
-            yield text_piece
+        try:
+            stream = self.client.chat.completions.create(
+                **self.build_request(temperature=config.TEMPERATURE, voice_mode=voice_mode),
+                stream=True,
+            )
+            for chunk in stream:
+                if chunk.x_groq is not None and chunk.x_groq.usage is not None:
+                    self.last_total_tokens = chunk.x_groq.usage.total_tokens
+                if not chunk.choices:
+                    continue
+                text_piece = chunk.choices[0].delta.content or ""
+                answer += text_piece
+                yield text_piece
+        except Exception as error:
+            self.conversation_history.pop()
+            raise ServiceError(explain_error(error))
         self.update_conversation_history(role="assistant", text=answer)

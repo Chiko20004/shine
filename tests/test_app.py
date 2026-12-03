@@ -1,5 +1,6 @@
 from streamlit.testing.v1 import AppTest
 
+import config
 import services.llm
 import services.stt
 import services.tts
@@ -7,6 +8,8 @@ from tests.fakes import FakeElevenLabsSession, FakeGroqClient, FakeWhisperClient
 
 
 def start_app(monkeypatch):
+    monkeypatch.setattr(config, "GROQ_API_KEY", "fake-groq-key")
+    monkeypatch.setattr(config, "ELEVENLABS_API_KEY", "fake-elevenlabs-key")
     monkeypatch.setattr(services.llm, "Groq", lambda **kwargs: FakeGroqClient(answer="OK"))
     monkeypatch.setattr(services.stt, "Groq", lambda **kwargs: FakeWhisperClient())
     monkeypatch.setattr(services.tts, "Session", FakeElevenLabsSession)

@@ -3,13 +3,14 @@ import re
 from requests import Session
 
 import config
+from services.errors import ServiceError, explain_error
 
 EMOJI_PATTERN = re.compile("[\U0001F000-\U0001FAFF☀-➿️‍]")
 
 
 class TextToSpeech:
     def __init__(self, session=None):
-        if session is None:
+        if session is None and config.ELEVENLABS_API_KEY:
             session = Session()
             session.headers["xi-api-key"] = config.ELEVENLABS_API_KEY
         self.session = session
@@ -45,16 +46,23 @@ class TextToSpeech:
         return pieces
 
     def synthesize_piece(self, text, language):
-        response = self.session.post(
-            url=f"{config.TTS_URL}/{language['voice']}",
-            params={"output_format": config.TTS_FORMAT},
-            json={"text": text, "model_id": config.TTS_MODEL, "language_code": language["code"]},
-            timeout=config.TTS_TIMEOUT,
-        )
-        response.raise_for_status()
+        try:
+            response = self.session.post(
+                url=f"{config.TTS_URL}/{language['voice']}",
+                params={"output_format": config.TTS_FORMAT},
+                json={"text": text, "model_id": config.TTS_MODEL, "language_code": language["code"]},
+                timeout=config.REQUEST_TIMEOUT,
+            )
+        except Exception as error:
+            raise ServiceError(explain_error(error))
+        if response.status_code != 200:
+            # explain_error only reads status_code, and an HTTP response has one too
+            raise ServiceError(explain_error(response))
         return response.content
 
     def synthesize(self, text, language):
+        if self.session is None:
+            raise ServiceError("ELEVENLABS_API_KEY is missing, so Shine cannot speak. Add your ElevenLabs key to .env.")
         sentences = self.split_sentences(self.clean_text(text))
         pieces = self.group_sentences(sentences, max_chars=config.TTS_MAX_CHARS)
         audio_parts = []
