@@ -46,8 +46,6 @@ STT_MODEL = "whisper-large-v3-turbo"
 TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech"
 TTS_MODEL = "eleven_flash_v2_5"
 TTS_FORMAT = "mp3_44100_128"
-# Seconds: without a timeout, requests can wait forever
-TTS_TIMEOUT = 30
 # Long answers are cut into pieces of whole sentences, each one at most this long
 TTS_MAX_CHARS = 400
 
@@ -60,3 +58,7 @@ LANGUAGES = {
     "English": {"code": "en", "voice": "EXAVITQu4vr4xnSDxMaL"},
 }
 DEFAULT_LANGUAGE = "Français"
+
+# Robustness: how long we wait for a provider, and how many times we retry
+REQUEST_TIMEOUT = 30
+MAX_RETRIES = 1
