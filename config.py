@@ -34,9 +34,21 @@ IMAGE_JPEG_QUALITY = 85
 # Speech to text (Groq Whisper)
 STT_MODEL = "whisper-large-v3-turbo"
 
-# Languages offered in the app (code = language given to Whisper)
+# Text to speech (ElevenLabs REST API, called with requests)
+TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech"
+TTS_MODEL = "eleven_flash_v2_5"
+TTS_FORMAT = "mp3_44100_128"
+# Seconds: without a timeout, requests can wait forever
+TTS_TIMEOUT = 30
+# Long answers are cut into pieces of whole sentences, each one at most this long
+TTS_MAX_CHARS = 400
+
+# Languages offered in the app: only languages where speech to text (Whisper),
+# the LLM and the ElevenLabs voice all work.
+# code = language given to Whisper and to the voice, voice = ElevenLabs voice id
+# ("Sarah", a default voice: the flash model reads both languages with it)
 LANGUAGES = {
-    "Français": {"code": "fr"},
-    "English": {"code": "en"},
+    "Français": {"code": "fr", "voice": "EXAVITQu4vr4xnSDxMaL"},
+    "English": {"code": "en", "voice": "EXAVITQu4vr4xnSDxMaL"},
 }
 DEFAULT_LANGUAGE = "Français"

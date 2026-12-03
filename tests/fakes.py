@@ -58,3 +58,14 @@ class FakeWhisperClient:
     @property
     def calls(self):
         return self.audio.transcriptions.calls
+
+
+class FakeElevenLabsSession:
+    def __init__(self):
+        self.headers = {}
+        self.calls = []
+
+    def post(self, **kwargs):
+        self.calls.append(kwargs)
+        audio_bytes = f"<audio {len(self.calls)}>".encode("utf-8")
+        return SimpleNamespace(content=audio_bytes, raise_for_status=lambda: None)
