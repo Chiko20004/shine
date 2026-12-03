@@ -47,3 +47,21 @@ class ConversationAgent:
         answer = response.choices[0].message.content
         self.update_conversation_history(role="assistant", text=answer)
         return answer
+
+    def ask_llm_stream(self, text_interaction):
+        self.update_conversation_history(role="user", text=text_interaction)
+        stream = self.client.chat.completions.create(
+            model=config.TEXT_MODEL,
+            messages=self.build_messages(),
+            temperature=config.TEMPERATURE,
+            max_tokens=config.MAX_TOKENS,
+            stream=True,
+        )
+        answer = ""
+        for chunk in stream:
+            if not chunk.choices:
+                continue
+            text_piece = chunk.choices[0].delta.content or ""
+            answer += text_piece
+            yield text_piece
+        self.update_conversation_history(role="assistant", text=answer)

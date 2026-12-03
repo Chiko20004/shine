@@ -11,6 +11,15 @@ def make_chat_response(answer, prompt_tokens=10, completion_tokens=20):
     return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
 
 
+def make_stream_chunks(answer):
+    chunks = []
+    for word in answer.split(" "):
+        delta = SimpleNamespace(content=word + " ")
+        chunks.append(SimpleNamespace(choices=[SimpleNamespace(delta=delta)]))
+    chunks.append(SimpleNamespace(choices=[]))
+    return chunks
+
+
 class FakeChatCompletions:
     def __init__(self, answer):
         self.answer = answer
@@ -18,6 +27,8 @@ class FakeChatCompletions:
 
     def create(self, **kwargs):
         self.calls.append(kwargs)
+        if kwargs.get("stream"):
+            return iter(make_stream_chunks(self.answer))
         return make_chat_response(self.answer)
 
 

@@ -102,3 +102,23 @@ def test_only_the_last_messages_are_sent_in_long_conversations():
     assert last_messages[0]["role"] == "system"
     assert last_messages[-1]["content"] == "Message 29"
     assert len(conversation_agent.get_conversation_history()) == 60
+
+
+def test_streaming_gives_the_answer_piece_by_piece():
+    fake_client = FakeGroqClient(answer="Bonjour je suis Shine")
+    conversation_agent = ConversationAgent(client=fake_client)
+
+    pieces = list(conversation_agent.ask_llm_stream(text_interaction="Salut"))
+
+    assert len(pieces) == 4
+    assert fake_client.calls[0]["stream"] is True
+
+
+def test_the_full_streamed_answer_is_stored_in_the_history():
+    conversation_agent = ConversationAgent(client=FakeGroqClient(answer="Bonjour je suis Shine"))
+
+    list(conversation_agent.ask_llm_stream(text_interaction="Salut"))
+
+    last_message = conversation_agent.get_conversation_history()[-1]
+    assert last_message["role"] == "assistant"
+    assert last_message["text"].strip() == "Bonjour je suis Shine"
