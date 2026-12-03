@@ -39,3 +39,22 @@ class FakeGroqClient:
     @property
     def calls(self):
         return self.chat.completions.calls
+
+
+class FakeTranscriptions:
+    def __init__(self, text):
+        self.text = text
+        self.calls = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        return SimpleNamespace(text=self.text)
+
+
+class FakeWhisperClient:
+    def __init__(self, text=" Bonjour Shine. "):
+        self.audio = SimpleNamespace(transcriptions=FakeTranscriptions(text))
+
+    @property
+    def calls(self):
+        return self.audio.transcriptions.calls

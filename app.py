@@ -2,6 +2,7 @@ import streamlit as st
 
 import config
 from services.llm import ConversationAgent
+from services.stt import SpeechToText
 
 DEFAULT_IMAGE_QUESTION = "Describe this image."
 
@@ -11,16 +12,25 @@ class UserInterface:
         st.set_page_config(page_title="Shine", page_icon="✨")
         st.title("✨ Shine")
         st.caption("Shine light on the truth")
-        self.conversation_agent = self.get_persistent_conversation_agent()
+        self.conversation_agent = self.get_persistent_object(name="conversation_agent", create=ConversationAgent)
+        self.speech_to_text = self.get_persistent_object(name="speech_to_text", create=SpeechToText)
+        self.language = config.LANGUAGES[config.DEFAULT_LANGUAGE]
 
     @staticmethod
-    def get_persistent_conversation_agent():
-        if "conversation_agent" not in st.session_state:
-            st.session_state.conversation_agent = ConversationAgent()
-        return st.session_state.conversation_agent
+    def get_persistent_object(name, create):
+        if name not in st.session_state:
+            st.session_state[name] = create()
+        return st.session_state[name]
 
     def show_sidebar(self):
         with st.sidebar:
+            language_names = list(config.LANGUAGES.keys())
+            language_name = st.selectbox(
+                "Language",
+                language_names,
+                index=language_names.index(config.DEFAULT_LANGUAGE),
+            )
+            self.language = config.LANGUAGES[language_name]
             if st.button("New conversation"):
                 self.conversation_agent.reset()
                 st.rerun()
@@ -38,6 +48,11 @@ class UserInterface:
 
     def handle_user_input(self, user_input):
         text_interaction = user_input.text
+        if user_input.audio is not None:
+            text_interaction = self.speech_to_text.transcribe(
+                audio_bytes=user_input.audio.getvalue(),
+                language_code=self.language["code"],
+            )
         image = None
         if user_input.files:
             image = ConversationAgent.prepare_image(image_bytes=user_input.files[0].getvalue())
@@ -55,8 +70,9 @@ class UserInterface:
         self.show_sidebar()
         self.show_discussion_history()
         user_input = st.chat_input(
-            "Ask Shine anything, or add an image...",
+            "Ask Shine anything, add an image or use the microphone...",
             accept_file=True,
+            accept_audio=True,
             file_type=config.IMAGE_TYPES,
         )
         if user_input:
