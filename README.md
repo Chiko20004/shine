@@ -104,6 +104,22 @@ text is saved in the history, so older answers are always shown in full.
   (`LANGUAGES` in `config.py`): French and English, both read by the default ElevenLabs voice "Sarah".
 - The free ElevenLabs plan has a monthly character quota: leave **Voice answer** off when you do not need it.
 
+### Fully vocal conversation
+
+With **Voice answer** on, speak with the microphone and listen to the answer. After each exchange, Shine shows
+how long each part took and how many tokens the answer used:
+`STT 0.4 s · LLM 0.7 s · TTS 1.1 s · total 2.2 s · 850 tokens`. The token count helps keep an eye on the cost and the free quota.
+The goal is **under 5 seconds** between the end of your speech and the start of the audio. To get there:
+
+- **Smaller model:** in voice mode Shine uses `VOICE_MODEL` (`openai/gpt-oss-20b`), much faster than the main model.
+- **Short answers:** the extra prompt `prompts/voice.md` asks for 1 to 3 spoken sentences, and the answer is
+  capped at `VOICE_MAX_TOKENS` tokens. Less text to write also means less text to synthesise.
+- **Little thinking:** `gpt-oss-20b` thinks before it answers, and that thinking counts in the 200 tokens.
+  In our tests 2 voice answers out of 3 came back empty; with `VOICE_REASONING_EFFORT = "low"` none did
+  (6 questions out of 6 answered, in under 0.5 s).
+- **Not done yet:** synthesising the first sentence while the rest is still being written. With short answers
+  we did not need it to stay under 5 s.
+
 ## Run the tests
 
 ```bash
