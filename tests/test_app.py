@@ -28,3 +28,13 @@ def test_new_conversation_button_clears_the_chat(monkeypatch):
     app.button[0].click().run(timeout=10)
 
     assert len(app.chat_message) == 0
+
+
+def test_previous_answer_stays_displayed_in_full(monkeypatch):
+    app = start_app(monkeypatch)
+
+    app.chat_input[0].set_value("First question").run(timeout=10)
+    app.chat_input[0].set_value("Second question").run(timeout=10)
+
+    first_answer = app.chat_message[1].markdown[0].value
+    assert first_answer.strip() == "OK"

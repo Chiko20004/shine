@@ -34,9 +34,8 @@ class UserInterface:
         if text_interaction:
             with st.chat_message("user"):
                 st.markdown(text_interaction)
-            answer = self.conversation_agent.ask_llm(text_interaction=text_interaction)
             with st.chat_message("assistant"):
-                st.markdown(answer)
+                st.write_stream(self.conversation_agent.ask_llm_stream(text_interaction=text_interaction))
 
 
 if __name__ == "__main__":
