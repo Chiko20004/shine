@@ -138,3 +138,18 @@ FAKE_RSS = {
 
 def fake_downloader(url):
     return FAKE_RSS[url]
+
+
+class FakeHttpResponse:
+    def __init__(self, status_code=204):
+        self.status_code = status_code
+
+
+class FakeDiscordSender:
+    def __init__(self, status_code=204):
+        self.status_code = status_code
+        self.calls = []
+
+    def __call__(self, url, json, timeout):
+        self.calls.append({"url": url, "json": json})
+        return FakeHttpResponse(self.status_code)

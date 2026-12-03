@@ -7,6 +7,7 @@ load_dotenv()
 # API keys, read from the .env file
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
+DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL", "")
 
 # Text model (check the names in https://console.groq.com/docs/models)
 TEXT_MODEL = "openai/gpt-oss-120b"
@@ -144,3 +145,6 @@ ARTICLE_SUMMARY_CHARS = 150
 # News feeds are downloaded again when they are older than this (in seconds)
 NEWS_REFRESH_SECONDS = 15 * 60
 NEWS_TIMEOUT = 10
+
+# Discord (the only action that needs the user's confirmation)
+DISCORD_MAX_CHARS = 1900
