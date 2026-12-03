@@ -6,6 +6,7 @@ QUESTION = "Describe a sunrise over Paris in two sentences."
 def main():
     conversation_agent = ConversationAgent()
     for temperature in [0, 1]:
+        conversation_agent.reset()
         answer = conversation_agent.ask_llm(text_interaction=QUESTION, temperature=temperature)
         usage = conversation_agent.last_usage
         print(f"--- temperature = {temperature} ---")
