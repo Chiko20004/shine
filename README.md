@@ -66,6 +66,22 @@ Answers are streamed with `st.write_stream`: the words appear as soon as the mod
 (usually under 1 second), instead of waiting for the whole answer. When the stream ends, the full
 text is saved in the history, so older answers are always shown in full.
 
+### Images (vision)
+
+- Add an image with the paperclip in the chat bar (JPG, PNG or WEBP), with or without a question.
+- **Image size:** before sending, every image is resized with Pillow so its longest side is at most
+  **1600 px** (`IMAGE_MAX_SIZE`) and saved as JPEG (quality 85). Groq refuses images above about 4 MB in base64.
+  1600 px keeps the small text of a receipt readable, and even a very detailed photo stays around 2 MB in base64
+  (a normal photo is a few hundred KB), so a 5 MB+ phone photo is always accepted.
+  Converting everything to JPEG also means the MIME type sent (`image/jpeg`) is always the right one.
+- **The vision model** (`VISION_MODEL`) is used only when the conversation window contains an image.
+  Otherwise Shine uses the normal text model, which is faster.
+- **Old images in the history:** only the **last image** is sent again with each request, so you can ask
+  follow-up questions ("and the date?") without uploading it again. Older images are replaced by a short
+  note (`[The user sent an image here earlier...]`), which keeps requests small and avoids sending
+  personal photos more often than needed.
+- A vision model can misread a number: double check important values (a total, a date) yourself.
+
 ## Run the tests
 
 ```bash
