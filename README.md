@@ -60,6 +60,12 @@ streamlit run app.py
   keeps the cost of each call under control. A better (but more expensive) option would be to summarise
   the old messages and send the summary instead.
 
+### Streaming
+
+Answers are streamed with `st.write_stream`: the words appear as soon as the model writes them
+(usually under 1 second), instead of waiting for the whole answer. When the stream ends, the full
+text is saved in the history, so older answers are always shown in full.
+
 ## Run the tests
 
 ```bash
