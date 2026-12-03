@@ -65,6 +65,7 @@ class Agent:
             "messages": messages,
             "temperature": config.AGENT_TEMPERATURE,
             "max_tokens": config.AGENT_MAX_TOKENS,
+            "reasoning_effort": config.AGENT_REASONING_EFFORT,
         }
         if self.tools:
             request["tools"] = [tool.to_schema() for tool in self.tools.values()]
