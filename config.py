@@ -140,6 +140,16 @@ COUNTRIES = {
         ],
     },
 }
+DEFAULT_COUNTRY = "FRA"
+
+# Where each country is on the globe (the globe turns to it when it is selected)
+COUNTRY_POSITIONS = {
+    "USA": {"lat": 39, "lon": -98},
+    "FRA": {"lat": 46, "lon": 2},
+    "CHN": {"lat": 35, "lon": 104},
+    "RUS": {"lat": 60, "lon": 90},
+}
+
 # 5 articles per outlet keeps one dashboard under Groq's free limit of 8,000 tokens per minute
 MAX_ARTICLES_PER_OUTLET = 5
 ARTICLE_SUMMARY_CHARS = 150
