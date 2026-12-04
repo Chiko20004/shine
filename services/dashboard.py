@@ -3,6 +3,7 @@ import time
 
 import config
 from services.errors import ServiceError
+from tools.news import clean_article_id
 
 
 def read_file(file_path):
@@ -30,7 +31,7 @@ class DashboardBuilder:
     def build_topic(topic, articles_by_id, outlets_with_articles):
         articles = []
         for raw_id in topic.get("article_ids", []):
-            article_id = str(raw_id).strip("[#]")
+            article_id = clean_article_id(raw_id)
             if article_id in articles_by_id:
                 articles.append(articles_by_id[article_id])
         articles_per_outlet = {}

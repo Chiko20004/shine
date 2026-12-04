@@ -113,3 +113,12 @@ def test_an_unknown_article_id_is_removed(fake_countries):
     desk.get_country_articles("FRA")
 
     assert desk.add_source_links("A made-up point [#FRA-99].") == "A made-up point ."
+
+
+def test_an_id_written_with_another_dash_still_becomes_a_link(fake_countries):
+    desk = make_desk()
+    desk.get_country_articles("FRA")
+
+    text = desk.add_source_links("The government defends its reform [#FRA\u20113].")
+
+    assert text == "The government defends its reform [Le Droit · 02 Dec 08:00](https://example.com/article)."
