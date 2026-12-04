@@ -89,3 +89,42 @@ def test_the_dashboard_text_for_the_editor_lists_topics_and_views(fake_countries
 
     assert "Topic: Pension reform and strikes (3 articles, 3 outlets)" in text
     assert "- Le Droit: A necessary reform." in text
+
+
+def test_every_point_of_view_links_to_the_articles_of_its_outlet(fake_countries):
+    builder, client = make_builder(answer=FAKE_DASHBOARD_JSON)
+
+    topic = builder.build(country_code="FRA", language_name="English")["topics"][0]
+
+    le_droit = topic["points_of_view"][1]
+    assert le_droit["outlet"] == "Le Droit"
+    assert [article["title"] for article in le_droit["articles"]] == ["Pension reform is necessary, says the minister"]
+    assert le_droit["articles"][0]["link"] == "https://example.com/article"
+
+
+def test_the_outlets_that_skipped_a_topic_are_listed(fake_countries):
+    builder, client = make_builder(answer=FAKE_DASHBOARD_JSON)
+
+    topics = builder.build(country_code="FRA", language_name="English")["topics"]
+
+    assert topics[0]["missing_outlets"] == []
+    assert topics[1]["title"] == "Elections"
+    assert topics[1]["missing_outlets"] == ["Le Droit", "CNews"]
+
+
+def test_the_stats_are_counted_by_our_code(fake_countries):
+    builder, client = make_builder(answer=FAKE_DASHBOARD_JSON)
+
+    dashboard = builder.build(country_code="FRA", language_name="English")
+
+    assert dashboard["article_count"] == 4
+    assert dashboard["outlets_reached"] == 3
+    assert len(dashboard["built_at"]) == 5
+
+
+def test_the_dashboard_text_says_who_did_not_cover_a_topic(fake_countries):
+    builder, client = make_builder(answer=FAKE_DASHBOARD_JSON)
+
+    text = DashboardBuilder.to_text(builder.build(country_code="FRA", language_name="English"))
+
+    assert "Not covered by: Le Droit, CNews" in text

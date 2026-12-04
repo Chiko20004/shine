@@ -154,6 +154,30 @@ def test_the_coverage_is_shown_for_each_topic(monkeypatch):
     assert "Covered by 3 of 3 outlets · 3 articles" in captions
 
 
+def test_the_stats_row_shows_articles_outlets_and_last_refresh(monkeypatch):
+    app = start_app(monkeypatch)
+
+    metrics = {metric.label: metric.value for metric in app.metric}
+    assert metrics["Articles read today"] == "4"
+    assert metrics["Outlets reached"] == "3 / 3"
+    assert "Last refresh" in metrics
+
+
+def test_each_point_of_view_links_to_its_source(monkeypatch):
+    app = start_app(monkeypatch)
+
+    markdown_texts = [element.value for element in app.markdown]
+    assert "- **Le Droit**: A necessary reform. [Le Droit · 02 Dec 08:00](https://example.com/article)" in markdown_texts
+
+
+def test_the_outlets_that_skipped_a_topic_are_shown(monkeypatch):
+    app = start_app(monkeypatch)
+
+    captions = [caption.value for caption in app.caption]
+    assert "Not covered by: Le Droit, CNews" in captions
+    assert "Covered by every outlet we read today." in captions
+
+
 def test_picking_another_country_shows_its_dashboard(monkeypatch):
     app = start_app(monkeypatch)
 
