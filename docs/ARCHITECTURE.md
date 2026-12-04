@@ -51,14 +51,16 @@ flowchart TD
 2. `NewsDesk` downloads the feeds of the 10 French outlets at the same time and gives each article an id.
 3. `DashboardBuilder` sends all the articles to the **Analyst** with `prompts/dashboard.md`. The Analyst answers in JSON:
    topics, summaries, article ids, one point of view per outlet.
-4. Our code counts the coverage of each topic (outlets, articles per outlet) from the ids and sorts the topics.
+4. Our code counts the coverage of each topic (outlets, articles per outlet), links each point of view to its
+   outlet's articles, lists the outlets that did not cover the topic, and sorts the topics.
 5. The dashboard is kept in memory until the user clicks Refresh.
 
 ## A chat question: "What did CNews write today?"
 
 1. `ConversationAgent.ask_newsroom` sends the question to the **Orchestrator**, with the country selected on the globe.
 2. The Orchestrator calls the `reporter` tool. The **Reporter** calls `read_outlet("France", "CNews")`.
-3. The Orchestrator answers with the articles, the outlet's name and the links. The tool calls are shown in the chat.
+3. The Orchestrator answers with the outlet's name and cites each article with its id, like `[#FRA-3]`.
+4. Our code (`NewsDesk.add_source_links`) turns each id into a link (outlet, date, article). The tool calls are shown in the chat.
 
 ## Sending a brief to Discord (human validation)
 

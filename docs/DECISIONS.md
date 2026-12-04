@@ -23,6 +23,7 @@
 | 2 Dec 2026 | Readership: not available in free feeds or APIs. We show coverage (outlets and articles) and say so. | Honest; audience figures per outlet may be added later with their source. |
 | 2 Dec 2026 | Human-validated action: posting a country's brief on Discord after Confirm (may change later). | The brief requires one; Discord is free and easy to show. |
 | 2 Dec 2026 | Interface: Streamlit + Plotly orthographic globe (clickable), English and French texts in `translations.py`. | A globe stays simple to explain with Plotly; one file for all texts makes adding languages easy. |
+| 2 Dec 2026 | Every point links to its article: the models cite ids (`[#FRA-3]`) and our code adds the links. Stats row and "not covered by" list counted by our code. | Traceability: the user can check every point, and no link can be invented by a model. |
 | 2 Dec 2026 | Agent loop capped at 6 model calls (`MAX_AGENT_TURNS`). | No infinite loop. |
 | 3 Dec 2026 | 5 articles per outlet, `AGENT_MAX_TOKENS = 3000`, `AGENT_REASONING_EFFORT = "low"`. | Measured live: one dashboard uses about 5,500 tokens, under Groq's free limit of 8,000 tokens per minute. |
 
@@ -49,4 +50,6 @@
   allows 8,000 tokens per minute for `gpt-oss-120b`: we now read 5 articles per outlet, think "low" and
   allow 3,000 tokens. A chat question asked in the same minute as a dashboard can still wait about 30 s.
 - The orchestrator once wrote a wrong date in an answer: it now receives today's date with each question.
+- In a live chat answer the model wrote the ids with another dash character ("FRA‑1" with U+2011 instead of "-"),
+  so no link was added. Our code now turns every dash variant back into "-" before it looks for an id.
 - Not done yet: audience figures per outlet, more countries, more languages.

@@ -146,9 +146,10 @@ The goal is **under 5 seconds** between the end of your speech and the start of 
 ### How to use it
 
 1. In the **Country dashboard** tab, click a country on the globe (or on its button).
-2. Shine reads that country's outlets and shows the dashboard: the main topics of the day, how many outlets and
-   articles cover each one, a chart of that coverage by outlet, one line per outlet on how it tells the story,
-   and links to every article.
+2. Shine reads that country's outlets and shows the dashboard: a stats row (articles read today, outlets reached,
+   last refresh), the main topics of the day, how many outlets and articles cover each one, a chart of that coverage
+   by outlet, one line per outlet on how it tells the story with a link to its article, and the outlets that did
+   not cover the topic.
 3. In the **Ask Shine** tab, dig deeper: "Tell me more about the strikes", "What did CNews write today?",
    "Find articles about Trump in every country". The selected country is used when you don't name one.
 4. Click **Brief to Discord**: the Editor writes a short brief, a card shows the exact text, and it is posted only
@@ -191,10 +192,22 @@ Diagram: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Choices and what did not 
 
 ### The dashboard (`services/dashboard.py`)
 
-- The Analyst gets every article of the country (`#id [outlet] title: summary`) and answers in
+- The Analyst gets every article of the country (`[#FRA-3] [outlet] (date) title: summary`) and answers in
   JSON: for each topic, a title, a summary, the ids of its articles and one point of view per outlet.
 - **Our code, not the model, counts the coverage:** from the article ids it finds the outlets and the number of
   articles per outlet. Topics are sorted by number of articles.
+- **Stats row:** articles read today, outlets reached (outlets whose feed gave at least one article) and the time
+  of the last refresh. Counted by our code.
+- **Who did not cover it:** for each topic, the outlets that published today but wrote nothing on it. Plain counting,
+  so Shine still gives no opinion.
+
+### Every point links to its source
+
+- Each article has an id that starts with its country code (`FRA-3`, `RUS-3`), so two countries can never be mixed up.
+- The models never see or write a link. They cite ids in square brackets (`[#FRA-3]`), and our code
+  (`NewsDesk.add_source_links`) replaces each id with a link: outlet, date and article. An id that does not exist
+  is removed. So every link the user sees comes from a feed we really read.
+- On the dashboard, each point of view links to the articles of its outlet on that topic.
 - **Readers:** free feeds and APIs do not give the number of readers of an article. The dashboard shows coverage
   (outlets and articles), and says so. Audience figures per outlet could be added later in `config.py`, with their source.
 
