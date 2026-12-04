@@ -32,7 +32,7 @@ def test_the_articles_of_a_country_come_from_all_its_outlets(fake_countries):
     articles = make_desk().get_country_articles("FRA")
 
     assert [article["outlet"] for article in articles] == ["Le Gauche", "Le Gauche", "Le Droit", "CNews"]
-    assert [article["id"] for article in articles] == [1, 2, 3, 4]
+    assert [article["id"] for article in articles] == ["FRA-1", "FRA-2", "FRA-3", "FRA-4"]
 
 
 def test_the_outlet_name_added_by_google_news_is_removed(fake_countries):
@@ -84,3 +84,32 @@ def test_a_feed_that_fails_is_skipped(fake_countries):
         raise requests.ConnectionError()
 
     assert NewsDesk(downloader=broken_downloader).get_country_articles("FRA") == []
+
+
+def test_each_article_has_a_short_date(fake_countries):
+    articles = make_desk().get_country_articles("FRA")
+
+    assert articles[0]["date"] == "02 Dec 08:00"
+
+
+def test_article_ids_are_different_in_each_country(fake_countries):
+    desk = make_desk()
+
+    assert desk.get_country_articles("FRA")[0]["id"] == "FRA-1"
+    assert desk.get_country_articles("RUS")[0]["id"] == "RUS-1"
+
+
+def test_an_article_id_becomes_a_link_to_the_source(fake_countries):
+    desk = make_desk()
+    desk.get_country_articles("FRA")
+
+    text = desk.add_source_links("The government defends its reform [#FRA-3].")
+
+    assert text == "The government defends its reform [Le Droit · 02 Dec 08:00](https://example.com/article)."
+
+
+def test_an_unknown_article_id_is_removed(fake_countries):
+    desk = make_desk()
+    desk.get_country_articles("FRA")
+
+    assert desk.add_source_links("A made-up point [#FRA-99].") == "A made-up point ."

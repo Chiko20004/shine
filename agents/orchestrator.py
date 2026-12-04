@@ -95,4 +95,5 @@ class Newsroom:
             f"[Country selected on the globe: {country_name}. Language: {language_name}. "
             f"Today is {date.today():%d %B %Y}.]\n{request}"
         )
-        return self.orchestrator.run(task=task, history=history)
+        answer = self.orchestrator.run(task=task, history=history)
+        return self.news_desk.add_source_links(answer)

@@ -50,7 +50,7 @@ def test_the_language_and_the_articles_are_sent_to_the_analyst(fake_countries):
 
     task = client.calls[0]["messages"][-1]["content"]
     assert "Write the titles, summaries and views in French." in task
-    assert "#3 [Le Droit] Pension reform is necessary" in task
+    assert "[#FRA-3] [Le Droit] (02 Dec 08:00) Pension reform is necessary" in task
 
 
 def test_an_answer_that_is_not_json_gives_a_clear_message(fake_countries):

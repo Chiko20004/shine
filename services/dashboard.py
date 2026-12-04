@@ -30,10 +30,7 @@ class DashboardBuilder:
     def build_topic(topic, articles_by_id):
         articles = []
         for raw_id in topic.get("article_ids", []):
-            try:
-                article_id = int(str(raw_id).strip("#"))
-            except ValueError:
-                continue
+            article_id = str(raw_id).strip("[#]")
             if article_id in articles_by_id:
                 articles.append(articles_by_id[article_id])
         articles_per_outlet = {}
@@ -65,7 +62,7 @@ class DashboardBuilder:
             return dashboard
         instructions = self.instructions.replace("{language}", language_name)
         instructions = instructions.replace("{max_topics}", str(config.DASHBOARD_MAX_TOPICS))
-        task = f"{instructions}\n\nCountry: {country['name']}\n{self.news_desk.format_articles(articles, with_links=False)}"
+        task = f"{instructions}\n\nCountry: {country['name']}\n{self.news_desk.format_articles(articles)}"
         answer = self.analyst.run(task=task)
         articles_by_id = {article["id"]: article for article in articles}
         topics = [self.build_topic(topic, articles_by_id) for topic in self.read_topics(answer)]

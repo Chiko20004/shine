@@ -23,6 +23,13 @@ def clean_html(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def short_date(entry):
+    # feedparser gives the publication date as a time tuple, for example (2026, 12, 2, 8, 0, ...)
+    if entry.get("published_parsed"):
+        return time.strftime("%d %b %H:%M", entry.published_parsed)
+    return ""
+
+
 def find_country_code(country):
     for code, country_info in config.COUNTRIES.items():
         if country.strip().lower() in [code.lower(), country_info["name"].lower()]:
@@ -51,7 +58,7 @@ class NewsDesk:
                 "title": title,
                 "summary": clean_html(entry.get("summary", ""))[:config.ARTICLE_SUMMARY_CHARS],
                 "link": entry.get("link", ""),
-                "date": entry.get("published", ""),
+                "date": short_date(entry),
                 "outlet": outlet["name"],
             })
         return articles
@@ -66,8 +73,9 @@ class NewsDesk:
             articles = []
             for outlet_articles in articles_per_outlet:
                 articles.extend(outlet_articles)
+            # The id starts with the country code, so "FRA-3" can never be mixed up with "RUS-3"
             for number, article in enumerate(articles, start=1):
-                article["id"] = number
+                article["id"] = f"{country_code}-{number}"
             self.articles_by_country[country_code] = articles
             self.loaded_at[country_code] = time.time()
         return self.articles_by_country[country_code]
@@ -84,13 +92,11 @@ class NewsDesk:
         return stats
 
     @staticmethod
-    def format_articles(articles, with_links=True):
+    def format_articles(articles):
+        # No links here: the agents cite the ids and our code adds the links (see add_source_links)
         lines = [DATA_WARNING]
         for article in articles:
-            line = f"#{article['id']} [{article['outlet']}] {article['title']}: {article['summary']}"
-            if with_links:
-                line += f" ({article['date']}) {article['link']}"
-            lines.append(line)
+            lines.append(f"[#{article['id']}] [{article['outlet']}] ({article['date']}) {article['title']}: {article['summary']}")
         return "\n".join(lines)
 
     def get_country_headlines(self, country):
@@ -100,7 +106,7 @@ class NewsDesk:
         articles = self.get_country_articles(country_code)
         if not articles:
             return f"No article could be read for {config.COUNTRIES[country_code]['name']} right now."
-        return self.format_articles(articles, with_links=False)
+        return self.format_articles(articles)
 
     def read_outlet(self, country, outlet):
         country_code = find_country_code(country)
@@ -130,3 +136,21 @@ class NewsDesk:
         if not matching_articles:
             return f"No article mentions '{keyword}' right now."
         return self.format_articles(matching_articles[:config.MAX_ARTICLES_PER_OUTLET])
+
+    def find_article(self, article_id):
+        country_code = article_id.split("-")[0]
+        for article in self.articles_by_country.get(country_code, []):
+            if article["id"] == article_id:
+                return article
+        return None
+
+    def add_source_links(self, text):
+        # The agents cite articles like [#FRA-3]. Our code turns each one into a real link,
+        # so every link shown to the user comes from a feed we read, never from the model.
+        def make_link(match):
+            article = self.find_article(match.group(1))
+            if article is None:
+                return ""
+            return f"[{article['outlet']} · {article['date']}]({article['link']})"
+
+        return re.sub(r"\[#([A-Z]{3}-\d+)\]", make_link, text)
