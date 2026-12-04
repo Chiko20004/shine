@@ -204,13 +204,13 @@ FAKE_DASHBOARD_JSON = json.dumps({
         {
             "title": "Elections",
             "summary": "Left parties form an alliance.",
-            "article_ids": [2],
+            "article_ids": ["FRA-2"],
             "points_of_view": [{"outlet": "Le Gauche", "view": "A historic union."}],
         },
         {
             "title": "Pension reform and strikes",
             "summary": "Unions strike against the reform defended by the government.",
-            "article_ids": [1, 3, "#4", 99],
+            "article_ids": ["FRA-1", "FRA-3", "#FRA-4", "FRA-99"],
             "points_of_view": [
                 {"outlet": "Le Gauche", "view": "Unfair to workers."},
                 {"outlet": "Le Droit", "view": "A necessary reform."},

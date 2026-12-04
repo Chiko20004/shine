@@ -57,6 +57,21 @@ def test_what_did_cnews_write_today(fake_countries):
     assert "Strikes: travellers stuck again" in read_outlet_result
 
 
+def test_the_chat_answer_links_each_point_to_its_article(fake_countries):
+    newsroom, client, sender = make_newsroom(replies=[
+        tool_reply("reporter", task="What did Le Droit write today in France?"),
+        tool_reply("read_outlet", country="France", outlet="Le Droit"),
+        text_reply("Le Droit (02 Dec 08:00): the government defends its reform [#FRA-3]."),
+        text_reply("Le Droit says the reform is necessary [#FRA-3]."),
+    ])
+
+    answer = newsroom.ask(request="What did Le Droit write?", history=[], country_code="FRA", language_name="English")
+
+    assert answer == "Le Droit says the reform is necessary [Le Droit · 02 Dec 08:00](https://example.com/article)."
+    read_outlet_result = client.calls[2]["messages"][-1]["content"]
+    assert "[#FRA-3] [Le Droit] (02 Dec 08:00)" in read_outlet_result
+
+
 def test_the_selected_country_and_language_are_given_to_the_orchestrator(fake_countries):
     newsroom, client, sender = make_newsroom(replies=[text_reply("Hello!")])
 

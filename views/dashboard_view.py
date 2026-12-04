@@ -40,6 +40,10 @@ class DashboardView:
                 st.session_state.country = code
                 st.rerun()
 
+    @staticmethod
+    def make_source_link(article):
+        return f"[{article['outlet']} · {article['date']}]({article['link']})"
+
     def show_topic(self, topic, dashboard):
         with st.container(border=True):
             st.markdown(f"#### {topic['title']}")
@@ -51,15 +55,20 @@ class DashboardView:
             st.markdown(topic["summary"])
             st.markdown(f"**{self.texts['points_of_view']}**")
             for point_of_view in topic["points_of_view"]:
-                st.markdown(f"- **{point_of_view.get('outlet', '')}**: {point_of_view.get('view', '')}")
+                links = [self.make_source_link(article) for article in point_of_view["articles"]]
+                st.markdown(f"- **{point_of_view['outlet']}**: {point_of_view['view']} {' '.join(links)}")
+            if topic["missing_outlets"]:
+                st.caption(self.texts["not_covered_by"].format(outlets=", ".join(topic["missing_outlets"])))
+            else:
+                st.caption(self.texts["covered_by_all"])
             with st.expander(self.texts["sources"].format(count=topic["article_count"])):
                 for article in topic["articles"]:
-                    st.markdown(f"- [{article['title']}]({article['link']}) · {article['outlet']}")
+                    st.markdown(f"- [{article['title']}]({article['link']}) · {article['outlet']} · {article['date']}")
 
     def show_dashboard(self, dashboard):
         title_column, refresh_column, brief_column = st.columns([2, 1, 2])
         title_column.subheader(f"{dashboard['flag']} {dashboard['name']}")
-        title_column.caption(self.texts["updated"].format(time=dashboard["built_at"], tokens=dashboard["tokens"]))
+        title_column.caption(self.texts["updated"].format(tokens=dashboard["tokens"]))
         if refresh_column.button(self.texts["refresh"], width="stretch"):
             st.session_state.refresh_dashboard = True
             st.rerun()
@@ -73,11 +82,11 @@ class DashboardView:
                     language_name=self.language["name"],
                 )
             st.rerun()
-        outlets_with_articles = [outlet for outlet in dashboard["outlets"] if outlet["articles"] > 0]
+        # The stats row is counted by our code, not by the model
         first, second, third = st.columns(3)
-        first.metric(self.texts["outlets_read"], f"{len(outlets_with_articles)} / {len(dashboard['outlets'])}")
-        second.metric(self.texts["articles_today"], dashboard["article_count"])
-        third.metric(self.texts["main_topics"], len(dashboard["topics"]))
+        first.metric(self.texts["articles_read"], dashboard["article_count"])
+        second.metric(self.texts["outlets_reached"], f"{dashboard['outlets_reached']} / {len(dashboard['outlets'])}")
+        third.metric(self.texts["last_refresh"], dashboard["built_at"])
         st.markdown(f"**{self.texts['coverage_chart']}**")
         st.plotly_chart(make_coverage_chart(dashboard["topics"]), config={"displayModeBar": False})
         st.caption(self.texts["coverage_note"])
