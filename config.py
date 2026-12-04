@@ -54,11 +54,12 @@ TTS_MAX_CHARS = 400
 # the LLM and the ElevenLabs voice all work.
 # code = language given to Whisper and to the voice, voice = ElevenLabs voice id
 # ("Sarah", a default voice: the flash model reads both languages with it)
+# name = how we name the language in the prompts (dashboards and briefs are written in it)
 LANGUAGES = {
-    "Français": {"code": "fr", "voice": "EXAVITQu4vr4xnSDxMaL"},
-    "English": {"code": "en", "voice": "EXAVITQu4vr4xnSDxMaL"},
+    "English": {"code": "en", "voice": "EXAVITQu4vr4xnSDxMaL", "name": "English"},
+    "Français": {"code": "fr", "voice": "EXAVITQu4vr4xnSDxMaL", "name": "French"},
 }
-DEFAULT_LANGUAGE = "Français"
+DEFAULT_LANGUAGE = "English"
 
 # Robustness: how long we wait for a provider, and how many times we retry
 REQUEST_TIMEOUT = 30
@@ -158,6 +159,7 @@ NEWS_REFRESH_SECONDS = 15 * 60
 NEWS_TIMEOUT = 10
 
 # Discord (the only action that needs the user's confirmation)
+DISCORD_CHANNEL_NAME = "#shine-briefs"
 DISCORD_MAX_CHARS = 1900
 
 # Agents (the model must support tool calling)
