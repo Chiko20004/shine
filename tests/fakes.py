@@ -18,7 +18,7 @@ def make_chat_response(answer, prompt_tokens=10, completion_tokens=20):
         completion_tokens=completion_tokens,
         total_tokens=prompt_tokens + completion_tokens,
     )
-    message = SimpleNamespace(content=answer)
+    message = SimpleNamespace(content=answer, tool_calls=None)
     return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
 
 
@@ -33,8 +33,9 @@ def make_stream_chunks(answer):
 
 
 class FakeChatCompletions:
-    def __init__(self, answer):
+    def __init__(self, answer, dashboard_answer):
         self.answer = answer
+        self.dashboard_answer = dashboard_answer
         self.calls = []
         self.error = None
 
@@ -44,12 +45,15 @@ class FakeChatCompletions:
             raise self.error
         if kwargs.get("stream"):
             return iter(make_stream_chunks(self.answer))
+        last_message = str(kwargs["messages"][-1]["content"])
+        if self.dashboard_answer is not None and "# Dashboard task" in last_message:
+            return make_chat_response(self.dashboard_answer)
         return make_chat_response(self.answer)
 
 
 class FakeGroqClient:
-    def __init__(self, answer="Hello, I am Shine."):
-        self.chat = SimpleNamespace(completions=FakeChatCompletions(answer))
+    def __init__(self, answer="Hello, I am Shine.", dashboard_answer=None):
+        self.chat = SimpleNamespace(completions=FakeChatCompletions(answer, dashboard_answer))
 
     @property
     def calls(self):

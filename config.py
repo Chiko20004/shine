@@ -54,11 +54,12 @@ TTS_MAX_CHARS = 400
 # the LLM and the ElevenLabs voice all work.
 # code = language given to Whisper and to the voice, voice = ElevenLabs voice id
 # ("Sarah", a default voice: the flash model reads both languages with it)
+# name = how we name the language in the prompts (dashboards and briefs are written in it)
 LANGUAGES = {
-    "Français": {"code": "fr", "voice": "EXAVITQu4vr4xnSDxMaL"},
-    "English": {"code": "en", "voice": "EXAVITQu4vr4xnSDxMaL"},
+    "English": {"code": "en", "voice": "EXAVITQu4vr4xnSDxMaL", "name": "English"},
+    "Français": {"code": "fr", "voice": "EXAVITQu4vr4xnSDxMaL", "name": "French"},
 }
-DEFAULT_LANGUAGE = "Français"
+DEFAULT_LANGUAGE = "English"
 
 # Robustness: how long we wait for a provider, and how many times we retry
 REQUEST_TIMEOUT = 30
@@ -140,6 +141,16 @@ COUNTRIES = {
         ],
     },
 }
+DEFAULT_COUNTRY = "FRA"
+
+# Where each country is on the globe (the globe turns to it when it is selected)
+COUNTRY_POSITIONS = {
+    "USA": {"lat": 39, "lon": -98},
+    "FRA": {"lat": 46, "lon": 2},
+    "CHN": {"lat": 35, "lon": 104},
+    "RUS": {"lat": 60, "lon": 90},
+}
+
 # 5 articles per outlet keeps one dashboard under Groq's free limit of 8,000 tokens per minute
 MAX_ARTICLES_PER_OUTLET = 5
 ARTICLE_SUMMARY_CHARS = 150
@@ -148,6 +159,7 @@ NEWS_REFRESH_SECONDS = 15 * 60
 NEWS_TIMEOUT = 10
 
 # Discord (the only action that needs the user's confirmation)
+DISCORD_CHANNEL_NAME = "#shine-briefs"
 DISCORD_MAX_CHARS = 1900
 
 # Agents (the model must support tool calling)

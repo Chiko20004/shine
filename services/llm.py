@@ -5,6 +5,7 @@ from groq import Groq
 from PIL import Image
 
 import config
+from agents.orchestrator import Newsroom
 from services.errors import ServiceError, explain_error
 
 OLD_IMAGE_NOTE = "[The user sent an image here earlier. It is no longer available.]"
@@ -31,6 +32,7 @@ class ConversationAgent:
         self.conversation_history = []
         self.last_usage = None
         self.last_total_tokens = None
+        self.newsroom = Newsroom(client=self.client)
 
     @staticmethod
     def prepare_image(image_bytes):
@@ -49,14 +51,15 @@ class ConversationAgent:
         image_base64 = base64.b64encode(image_bytes).decode("utf-8")
         return f"data:image/jpeg;base64,{image_base64}"
 
-    def update_conversation_history(self, role, text, image=None):
-        self.conversation_history.append({"role": role, "text": text, "image": image})
+    def update_conversation_history(self, role, text, image=None, tool_calls=None):
+        self.conversation_history.append({"role": role, "text": text, "image": image, "tool_calls": tool_calls})
 
     def get_conversation_history(self):
         return self.conversation_history
 
     def reset(self):
         self.conversation_history = []
+        self.newsroom.cancel_post()
 
     def get_recent_history(self):
         return self.conversation_history[-config.MAX_HISTORY_MESSAGES:]
@@ -146,3 +149,42 @@ class ConversationAgent:
             self.conversation_history.pop()
             raise ServiceError(explain_error(error))
         self.update_conversation_history(role="assistant", text=answer)
+
+    def ask_newsroom(self, text_interaction, country_code, language_name):
+        history = [
+            {"role": message["role"], "content": message["text"]}
+            for message in self.get_recent_history()
+        ]
+        self.update_conversation_history(role="user", text=text_interaction)
+        try:
+            answer = self.newsroom.ask(
+                request=text_interaction,
+                history=history,
+                country_code=country_code,
+                language_name=language_name,
+            )
+        except ServiceError:
+            self.conversation_history.pop()
+            raise
+        self.last_total_tokens = self.newsroom.activity.total_tokens
+        self.update_conversation_history(
+            role="assistant",
+            text=answer,
+            tool_calls=self.newsroom.activity.tool_calls,
+        )
+        return answer
+
+    def get_dashboard(self, country_code, language_name, refresh=False):
+        return self.newsroom.get_dashboard(country_code=country_code, language_name=language_name, refresh=refresh)
+
+    def prepare_country_brief(self, country_code, language_name):
+        return self.newsroom.prepare_country_brief(country_code=country_code, language_name=language_name)
+
+    def get_pending_post(self):
+        return self.newsroom.pending_post
+
+    def confirm_pending_post(self):
+        self.newsroom.confirm_post()
+
+    def cancel_pending_post(self):
+        self.newsroom.cancel_post()
